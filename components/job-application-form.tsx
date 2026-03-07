@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormField, FormItem } from "@/components/ui/form";
-import { Check, FileText, AlertCircle, Building2, User } from "lucide-react";
+import { Check, FileText, AlertCircle, User, CheckCircle2 } from "lucide-react";
 import SectionHeader from "./job-details/section-header";
 import { FormValues, jobSchema } from "@/app/schema/job-portal";
 import Field from "./job-details/field";
@@ -11,9 +11,11 @@ import { FileUploader } from "./job-details/file-uploader";
 import { Header } from "./job-details/header";
 import { Card, CardContent, CardFooter } from "./ui/card";
 import { StyledInput } from "./job-details/styled-input";
+import { Button } from "./ui/button";
 
 export default function JobApplicationForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const form = useForm<FormValues>({
     resolver: zodResolver(jobSchema),
@@ -23,19 +25,78 @@ export default function JobApplicationForm() {
       email: "",
       phone: "",
       address: "",
-      declaration: false,
       pinCode: "",
       higherQualification: "",
+      declaration: false,
     },
   });
 
   const {
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = form;
 
   const onSubmit = async (data: FormValues) => {
-    console.log(data);
+    setSubmitStatus("loading");
+    setErrorMessage("");
+
+    try {
+      const formData = new FormData();
+      formData.append("fullName", data.fullName);
+      formData.append("email", data.email);
+      formData.append("phone", data.phone);
+      formData.append("pinCode", data.pinCode);
+      formData.append("higherQualification", data.higherQualification);
+      formData.append("address", data.address);
+      formData.append("declaration", String(data.declaration));
+
+      if (data.resume && data.resume[0]) {
+        formData.append("resume", data.resume[0]);
+      }
+
+      const res = await fetch("/api/job-application", {
+        method: "POST",
+        body: formData,
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(json.message ?? "Submission failed");
+      }
+
+      setSubmitStatus("success");
+      form.reset();
+    } catch (err: unknown) {
+      setSubmitStatus("error");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Something went wrong.",
+      );
+    }
   };
+
+  if (submitStatus === "success") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full text-center p-8">
+          <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-foreground mb-2">
+            Application Submitted!
+          </h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            We have received your application. Our team will get in touch with
+            you shortly.
+          </p>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setSubmitStatus("idle")}
+          >
+            Submit Another
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4">
