@@ -15,6 +15,7 @@ export const jobSchema = z.object({
   city: z.string().min(1, "Enter your city"),
   state: z.string().min(1, "Enter your state"),
   resume: z.any().optional(),
+  status: z.enum(["pending", "paid"]).default("pending").optional(),
   declaration: z
     .boolean()
     .refine((v) => v === true, "You must accept the declaration to proceed"),

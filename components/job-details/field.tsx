@@ -13,7 +13,7 @@ const Field = ({
 }) => {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-slate-500 uppercase tracking-wider">
+      <label className="text-xs font-medium text-slate-500 capitalize tracking-wide">
         {label}
         {required && <span className="text-rose-400 ml-0.5">*</span>}
       </label>

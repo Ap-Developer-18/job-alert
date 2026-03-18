@@ -12,7 +12,6 @@ const writeClient = createClient({
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-
     const fullName = formData.get("fullName");
     const email = formData.get("email");
     const phone = formData.get("phone");
@@ -57,6 +56,7 @@ export async function POST(req: NextRequest) {
       city,
       state,
       declaration,
+      paymentStatus: "pending",
       submittedAt: new Date().toISOString(),
       ...(resumeAsset && { resume: resumeAsset }),
     });

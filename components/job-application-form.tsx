@@ -11,11 +11,13 @@ import { FileUploader } from "./job-details/file-uploader";
 import { Header } from "./job-details/header";
 import { Card, CardContent, CardFooter } from "./ui/card";
 import { StyledInput } from "./job-details/styled-input";
-import { Button } from "./ui/button";
+import { Payment } from "./payments/payments";
 
 export default function JobApplicationForm() {
   const [submitStatus, setSubmitStatus] = useState("");
   const [_errorMessage, setErrorMessage] = useState("");
+  const [open, setOpen] = useState(false);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(jobSchema),
@@ -28,6 +30,7 @@ export default function JobApplicationForm() {
       pinCode: "",
       city: "",
       state: "",
+      status: "pending",
       higherQualification: "",
       declaration: false,
     },
@@ -40,6 +43,7 @@ export default function JobApplicationForm() {
   const onSubmit = async (data: FormValues) => {
     setSubmitStatus("loading");
     setErrorMessage("");
+    setOpen(true);
 
     try {
       const formData = new FormData();
@@ -52,6 +56,7 @@ export default function JobApplicationForm() {
       formData.append("city", data.city);
       formData.append("state", data.state);
       formData.append("declaration", String(data.declaration));
+      formData.append("status", data.status || "pending");
 
       if (data.resume && data.resume[0]) {
         formData.append("resume", data.resume[0]);
@@ -69,8 +74,12 @@ export default function JobApplicationForm() {
       }
 
       setSubmitStatus("success");
+      setOpen(true);
+      setApplicationId(json.id);
+      setOpen(true);
       form.reset();
     } catch (err: unknown) {
+      setOpen(false);
       setSubmitStatus("error");
       setErrorMessage(
         err instanceof Error ? err.message : "Something went wrong.",
@@ -78,34 +87,10 @@ export default function JobApplicationForm() {
     }
   };
 
-  if (submitStatus === "success") {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <Card className="max-w-md w-full text-center p-8">
-          <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-foreground mb-2">
-            Application Submitted!
-          </h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            We have received your application. Our team will get in touch with
-            you shortly.
-          </p>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => setSubmitStatus("idle")}
-          >
-            Submit Another
-          </Button>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
+    <div className="min-h-screen bg-[#F8FAFC] py-10 px-4">
       <Header />
-      <Card className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <Card className="max-w-3xl mx-auto rounded-xl">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <CardContent>
@@ -161,22 +146,12 @@ export default function JobApplicationForm() {
                         error={errors.phone?.message}
                         required
                       >
-                        <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400 select-none">
-                            +91
-                          </span>
-                          <input
-                            {...field}
-                            maxLength={10}
-                            type="tel"
-                            placeholder="9876543210"
-                            className={`w-full h-11 pl-11 pr-3.5 rounded-lg border text-sm text-slate-800 bg-white outline-none transition-all
-                            placeholder:text-slate-300
-                            focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500
-                            ${errors.phone ? "border-rose-300 bg-rose-50/30" : "border-slate-200 hover:border-slate-300"}
-                          `}
-                          />
-                        </div>
+                        <StyledInput
+                          {...field}
+                          type="tel"
+                          placeholder="e.g. +91 98765 43210"
+                          error={errors.phone}
+                        />
                       </Field>
                     )}
                   />
@@ -209,19 +184,12 @@ export default function JobApplicationForm() {
                         error={errors.pinCode?.message}
                         required
                       >
-                        <div className="relative">
-                          <input
-                            {...field}
-                            maxLength={10}
-                            type="tel"
-                            placeholder="Enter your pin code"
-                            className={`w-full h-11 px-3.5 rounded-lg border text-sm text-slate-800 bg-white outline-none transition-all
-                            placeholder:text-slate-300
-                            focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500
-                            ${errors.pinCode ? "border-rose-300 bg-rose-50/30" : "border-slate-200 hover:border-slate-300"}
-                          `}
-                          />
-                        </div>
+                        <StyledInput
+                          {...field}
+                          type="pinCode"
+                          placeholder="e.g. 110001"
+                          error={errors.pinCode}
+                        />
                       </Field>
                     )}
                   />
@@ -235,17 +203,12 @@ export default function JobApplicationForm() {
                       error={errors.address?.message}
                       required
                     >
-                      <div className="relative">
-                        <input
-                          {...field}
-                          placeholder="Gurugram, Rohtak etc..."
-                          className={`w-full h-11 px-3.5 rounded-lg border text-sm text-slate-800 bg-white outline-none transition-all
-                            placeholder:text-slate-300
-                            focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500
-                            ${errors.address ? "border-rose-300 bg-rose-50/30" : "border-slate-200 hover:border-slate-300"}
-                          `}
-                        />
-                      </div>
+                      <StyledInput
+                        {...field}
+                        type="address"
+                        placeholder="Enter your full address"
+                        error={errors.address}
+                      />
                     </Field>
                   )}
                 />
@@ -295,7 +258,7 @@ export default function JobApplicationForm() {
                     control={form.control}
                     name="resume"
                     render={({ field }) => (
-                      <Field label="Resume / CV">
+                      <Field label="Resume/CV">
                         <FileUploader onChange={field.onChange} />
                       </Field>
                     )}
@@ -364,7 +327,7 @@ export default function JobApplicationForm() {
               </div>
             </CardContent>
             <CardFooter className="mt-6">
-              <div className="bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
                 <p className="text-xs text-slate-400 text-center sm:text-left text-wrap">
                   Fields marked are required. All data is handled per our
                   Privacy Policy.
@@ -373,14 +336,14 @@ export default function JobApplicationForm() {
                   <button
                     type="button"
                     onClick={() => form.reset()}
-                    className="flex-1 sm:flex-none h-11 px-6 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all"
+                    className="flex-1 sm:flex-none h-11 px-4 lg:px-6 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all"
                   >
                     Clear Form
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`flex-1 sm:flex-none h-11 rounded-xl text-sm font-semibold text-white transition-all flex items-center justify-center gap-2
+                    className={`flex-1 sm:flex-none h-11 rounded-xl text-xs sm:text-sm font-semibold text-white transition-all flex items-center justify-center gap-2
                     ${
                       isSubmitting
                         ? "bg-teal-400 cursor-not-allowed"
@@ -395,6 +358,10 @@ export default function JobApplicationForm() {
           </form>
         </Form>
       </Card>
+
+      {open && (
+        <Payment open={open} setOpen={setOpen} applicationId={applicationId} />
+      )}
 
       <p className="mt-6 text-center text-[10px] text-slate-300 uppercase tracking-[0.25em] font-medium">
         Secured by Rylix Secure Cloud · ISO 27001 · GDPR Compliant

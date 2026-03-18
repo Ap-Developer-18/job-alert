@@ -74,6 +74,43 @@ export const jobApplicationSchema = defineType({
       type: "datetime",
       readOnly: true,
     }),
+    {
+      name: "paymentStatus",
+      title: "Payment Status",
+      type: "string",
+      options: {
+        list: [
+          { title: "Pending", value: "pending" },
+          { title: "Submitted", value: "payment_submitted" },
+          { title: "Approved", value: "approved" },
+          { title: "Rejected", value: "rejected" },
+        ],
+      },
+      initialValue: "pending",
+    },
+    {
+      name: "paymentScreenshot",
+      title: "Payment Screenshot",
+      type: "image",
+    },
+    {
+      name: "paymentSubmittedAt",
+      title: "Payment Submitted At",
+      type: "datetime",
+    },
+    {
+      name: "status",
+      title: "Application Status",
+      type: "string",
+      options: {
+        list: [
+          { title: "Pending", value: "pending" },
+          { title: "Approved", value: "approved" },
+          { title: "Successful", value: "successful" },
+        ],
+      },
+      initialValue: "pending",
+    },
   ],
   preview: {
     select: {
