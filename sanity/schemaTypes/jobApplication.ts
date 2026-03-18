@@ -43,6 +43,18 @@ export const jobApplicationSchema = defineType({
       validation: (Rule) => Rule.required().min(10),
     }),
     defineField({
+      name: "city",
+      title: "City",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "state",
+      title: "State",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
       name: "resume",
       title: "Resume / CV",
       type: "file",

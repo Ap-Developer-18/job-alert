@@ -11,7 +11,9 @@ export const jobSchema = z.object({
   phone: z
     .string()
     .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-  address: z.string().min(10, "Please enter your full address"),
+  address: z.string().min(1, "Please enter your full address"),
+  city: z.string().min(1, "Enter your city"),
+  state: z.string().min(1, "Enter your state"),
   resume: z.any().optional(),
   declaration: z
     .boolean()

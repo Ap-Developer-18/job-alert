@@ -15,7 +15,7 @@ import { Button } from "./ui/button";
 
 export default function JobApplicationForm() {
   const [submitStatus, setSubmitStatus] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [_errorMessage, setErrorMessage] = useState("");
 
   const form = useForm<FormValues>({
     resolver: zodResolver(jobSchema),
@@ -26,6 +26,8 @@ export default function JobApplicationForm() {
       phone: "",
       address: "",
       pinCode: "",
+      city: "",
+      state: "",
       higherQualification: "",
       declaration: false,
     },
@@ -47,6 +49,8 @@ export default function JobApplicationForm() {
       formData.append("pinCode", data.pinCode);
       formData.append("higherQualification", data.higherQualification);
       formData.append("address", data.address);
+      formData.append("city", data.city);
+      formData.append("state", data.state);
       formData.append("declaration", String(data.declaration));
 
       if (data.resume && data.resume[0]) {
@@ -234,8 +238,6 @@ export default function JobApplicationForm() {
                       <div className="relative">
                         <input
                           {...field}
-                          maxLength={10}
-                          type="tel"
                           placeholder="Gurugram, Rohtak etc..."
                           className={`w-full h-11 px-3.5 rounded-lg border text-sm text-slate-800 bg-white outline-none transition-all
                             placeholder:text-slate-300
@@ -247,6 +249,40 @@ export default function JobApplicationForm() {
                     </Field>
                   )}
                 />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <Field label="City" error={errors.city?.message} required>
+                        <StyledInput
+                          {...field}
+                          type="city"
+                          placeholder="Enter your city"
+                          error={errors.city}
+                        />
+                      </Field>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                      <Field
+                        label="State"
+                        error={errors.state?.message}
+                        required
+                      >
+                        <StyledInput
+                          {...field}
+                          type="state"
+                          placeholder="Enter your state"
+                          error={errors.state}
+                        />
+                      </Field>
+                    )}
+                  />
+                </div>
               </div>
               <div className="mt-4">
                 <SectionHeader

@@ -19,6 +19,8 @@ export async function POST(req: NextRequest) {
     const pinCode = formData.get("pinCode");
     const higherQualification = formData.get("higherQualification");
     const address = formData.get("address");
+    const city = formData.get("city");
+    const state = formData.get("state");
     const declaration = formData.get("declaration") === "true";
     const resumeFile = formData.get("resume") as File | null;
 
@@ -52,6 +54,8 @@ export async function POST(req: NextRequest) {
       pinCode,
       higherQualification,
       address,
+      city,
+      state,
       declaration,
       submittedAt: new Date().toISOString(),
       ...(resumeAsset && { resume: resumeAsset }),

@@ -9,12 +9,13 @@ type Application = {
   pinCode: string;
   higherQualification: string;
   address: string;
+  city: string;
+  state: string;
   declaration: boolean;
   submittedAt: string;
   resume?: { asset?: { url?: string } };
 };
 
-// ── Login Form ──────────────────────────────────────────────
 function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -94,7 +95,6 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-// ── Applications Table ──────────────────────────────────────
 function ApplicationsTable({ onLogout }: { onLogout: () => void }) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,6 +188,12 @@ function ApplicationsTable({ onLogout }: { onLogout: () => void }) {
                       Resume
                     </th>
                     <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      City
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                      State
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                       Submitted
                     </th>
                   </tr>
@@ -213,7 +219,7 @@ function ApplicationsTable({ onLogout }: { onLogout: () => void }) {
                       <td className="px-4 py-3 text-muted-foreground">
                         {app.pinCode}
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground max-w-[160px] truncate">
+                      <td className="px-4 py-3 text-muted-foreground max-w-40 truncate">
                         {app.address}
                       </td>
                       <td className="px-4 py-3">
@@ -231,6 +237,12 @@ function ApplicationsTable({ onLogout }: { onLogout: () => void }) {
                             —
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {app.city}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {app.state}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground whitespace-nowrap text-xs">
                         {app.submittedAt
@@ -256,7 +268,6 @@ function ApplicationsTable({ onLogout }: { onLogout: () => void }) {
   );
 }
 
-// ── Main Page ───────────────────────────────────────────────
 export default function AdminPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [checking, setChecking] = useState(true);
